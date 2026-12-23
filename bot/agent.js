@@ -44,7 +44,7 @@ class Agent extends EventEmitter {
     if (!version) { const limit = require('minecraft-data')(NATIVE).version.version; const p = await mc.ping({ host, port, version: NATIVE, closeTimeout: 10000 }).catch(e => { this.log('ping: ' + e.message); return null }); const n = p?.version?.protocol; this.log(`server version: ${p?.version?.name} (${n})`); newer = n ? n > limit && n < 1 << 30 : !!o.realm } // Realms always run the latest release
     if (!newer) return { ...o, realm: undefined, host, port, version }
     this.say(this.t('bridge')); let who = null; if (!off) { const t = await (f || flow()).getMinecraftJavaToken({ fetchProfile: true }); if (!t.profile?.id) throw new Error(this.t('noProfile')); who = { profile: t.profile, token: t.token } }
-    this.bridge ||= new Bridge(this.data || path.join(require('os').tmpdir(), 'zolla-viaproxy'), m => this.log(m), k => this.say(this.t('bridge_' + k)))
+    this.bridge ||= new Bridge(this.data || path.join(require('os').tmpdir(), 'zolla-viaproxy'), m => this.log(m), (k, v) => this.say(this.t('bridge_' + k, v)))
     const lp = await this.bridge.start(host, port, version, who); return { ...o, realm: undefined, host: '127.0.0.1', port: lp, version: NATIVE, auth: 'offline', username: who ? who.profile.name : o.username }
   }
   join(o) {
@@ -120,11 +120,15 @@ class Agent extends EventEmitter {
     const nm = text.trim().match(/^(?:(?:mi chiamo|sono|io sono|il mio nome è|my name is|i am|i'm|me llamo|je m'appelle|ich heiße) )?([A-Za-z0-9_]{3,16})$/i); const intro = nm && nm[0] !== nm[1]
     const here = nm && Object.keys(this.bot?.players || {}).some(p => p.toLowerCase() === nm[1].toLowerCase())
     if (nm && (here ? intro || this.askedName : intro ? /[A-Z0-9_]/.test(nm[1]) : this.askedName && /[0-9_]/.test(nm[1]))) { this.askedName = false; this.owner = nm[1]; this.emit('owner', nm[1]); this.say(this.t('hiOwner', { x: nm[1] })); return }
+    if (this.bot?.entity && /\b(?:che|quale|in che|su che|su quale|what|which)\s+server\b|\bserver\s+(?:siamo|è|is this|are we)\b/i.test(text) && text.length < 60) { this.say(this.t('server', { x: this.serverName || [this.opts?.host, this.opts?.port].filter(Boolean).join(':'), v: this.serverVersion || this.bot.version, n: Object.keys(this.bot.players).length })); return { actions: [], conf: 1, raw: 'server' } }
+    const gm = text.match(/(?:^|\b)(?:(?:mett?it?t?i?|passa|vai|imposta|switch|go|set|put)\s+(?:\S+\s+){0,3}?)?(?:gamemode\s+)?(creativa?|creative|spettatore|spectator)(?:\s+mode)?\b/i)
+    if (gm) { this.say(this.t('gamemode', { x: /^cr/i.test(gm[1]) ? 'creative' : 'spectator' })); text = text.replace(gm[0], ' ').replace(/^\s*(?:e|poi|and|then|,)+\s+/i, '').trim(); if (text.length < 4) return { actions: [], conf: 1, raw: 'gamemode' } }
     this.lastText = text; const r = await this.think(text); this.log(`"${text}" -> ${r.raw} (${r.conf.toFixed(2)})`); const A = r.actions
     if (!A.length || r.conf < 0.35) { this.say(this.t('unclear')); return r }
     for (const a of A) if (a.args.player === 'me') a.args.player = from || this.owner || ''
     // Sanity net for the language model: names decide between similar intents, and unknown names are questioned.
     if (this.bot?.registry) for (const a of A) { if (/^(gather|craft|give)$/.test(a.name) && !lex.item(this.bot.registry, a.args.item || '')) { const m = lex.mob(this.bot.registry, a.args.item || ''); if (m && a.name === 'gather') { a.name = 'attack'; a.args = { mob: a.args.item, n: a.args.n }; r.reply = this.t('doing', { task: 'attack ' + a.args.mob }) } else { this.say(this.t('noItem', { x: a.args.item })); return r } } if (a.name === 'attack' && !lex.mob(this.bot.registry, a.args.mob || '') && Object.keys(this.bot.players).some(p => p.toLowerCase() === (a.args.mob || '').toLowerCase())) { a.name = 'pvp'; a.args = { player: a.args.mob } } }
+    if (this.bot?.registry && r.conf < 0.85 && A.every(a => /^(gather|craft|give)$/.test(a.name) && !lex.item(this.bot.registry, a.args.item || ''))) { this.say(this.t('unclear')); return r }
     const now = { stop: 1, resume: 1, status: 1, inventory: 1, position: 1, chat: 1, unknown: 1, recipe: 1, where: 1, search: 1, style: 1, sethome: 1, say: 1, defendself: 1 }
     const world = A.some(a => !['chat', 'unknown', 'search', 'style'].includes(a.name)); if (world && !this.bot?.entity) { this.say(this.t('offline')); return r }
     let reply = this.fill(r.reply)

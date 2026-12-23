@@ -15,7 +15,7 @@ const enqueue = a.enqueue.bind(a); a.enqueue = list => { if (list.every(j => j.n
 async function join() {
   ready = false; const life = join.life = {}; const v = game.version
   try {
-    if (NEWER.includes(v) || game.protocol > require('minecraft-data')(NATIVE).version.version) { if (!up) { bridge ||= new Bridge(dir, log, k => tx({ t: 'say', text: a.t('bridge_' + k) })); up = bridge.start('127.0.0.1', game.port, NEWER.includes(v) ? v : undefined, null) } port = await up } else port = game.port
+    if (NEWER.includes(v) || game.protocol > require('minecraft-data')(NATIVE).version.version) { if (!up) { bridge ||= new Bridge(dir, log, (k, v) => tx({ t: 'say', text: a.t('bridge_' + k, v) })); up = bridge.start('127.0.0.1', game.port, NEWER.includes(v) ? v : undefined, null) } port = await up } else port = game.port
     if (life !== join.life) return; const b = a.join({ host: '127.0.0.1', port, username: game.name, version: port === game.port ? v : NATIVE, auth: 'offline' }); b.physicsEnabled = false; b.chat = t => tx({ t: 'chat', text: String(t) })
     b.once('spawn', () => { if (life !== join.life) return; b.physicsEnabled = false; a.owner = null; ready = true; log('ready'); tx({ t: 'ready' }); if (queued) { const q = queued; queued = null; command(q) } }); b.on('death', () => { a.stopAll(); if (on) release() })
   } catch (e) { up = null; log(e.stack); if (life === join.life) tx({ t: 'say', text: e.code === 'NOJAVA' ? a.t('noJava') : e.message }) }
@@ -30,7 +30,8 @@ let buf = ''; link.setEncoding('utf8'); link.on('connect', () => link.write(proc
 link.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { on_(JSON.parse(l)) } catch (e) { log(e.stack) } } })
 function on_(m) {
   if (m.t === 'hello') { game = m; a.lang = m.lang; log('game ' + m.version) }
-  else if (m.t === 'join') join()
+  else if (m.t === 'join') { a.serverVersion = game.version; join() }
+  else if (m.t === 'server') a.serverName = m.text
   else if (m.t === 'leave') { join.life = null; ready = false; on = false; a.paused = true; a.disconnect() }
   else if (m.t === 'pos') { me = m; const e = a.bot?.entity; if (e && !on) { e.position.set(m.x, m.y, m.z); e.yaw = (180 - m.yaw) * Math.PI / 180; e.pitch = -m.pitch * Math.PI / 180; a.bot.quickBarSlot = m.slot } }
   else if (m.t === 'cmd') command(m.text).catch(e => tx({ t: 'say', text: e.message }))

@@ -9,9 +9,16 @@ const freePort = () => new Promise((ok, no) => { const s = net.createServer(); s
 
 async function jar(dir, say) {
   const f = path.join(dir, `ViaProxy-${JAR.v}.jar`); const good = () => { try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') === JAR.sha } catch { return false } }
-  if (good()) return f; say('download'); fs.mkdirSync(dir, { recursive: true })
-  const r = await fetch(JAR.url); if (!r.ok) throw new Error('ViaProxy: HTTP ' + r.status); const b = Buffer.from(await r.arrayBuffer())
-  if (crypto.createHash('sha256').update(b).digest('hex') !== JAR.sha) throw new Error('ViaProxy: wrong checksum'); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f); return f
+  if (good()) return f; say('download'); fs.mkdirSync(dir, { recursive: true }); const part = f + '.part'; let last = Date.now()
+  for (let i = 0, err; ; i++) { // resumes where it stopped, gives up on a connection that is silent for 20 seconds
+    if (i > 8) throw err || new Error('ViaProxy: download failed'); const have = fs.existsSync(part) ? fs.statSync(part).size : 0; const c = new AbortController(); let idle = setTimeout(() => c.abort(), 20000)
+    try {
+      const r = await fetch(JAR.url, { signal: c.signal, headers: have ? { range: `bytes=${have}-` } : {} }); if (r.status === 416) { fs.rmSync(part); continue } if (!r.ok) throw new Error('ViaProxy: HTTP ' + r.status); const add = r.status === 206; let n = add ? have : 0; const all = n + +(r.headers.get('content-length') || 0); const fd = fs.openSync(part, add ? 'a' : 'w')
+      try { for await (const b of r.body) { clearTimeout(idle); idle = setTimeout(() => c.abort(), 20000); fs.writeSync(fd, b); n += b.length; if (Date.now() - last > 15000 && all) { last = Date.now(); say('progress', { x: Math.floor(n / all * 100) }) } } } finally { fs.closeSync(fd) }
+      if (all && n < all) continue; break
+    } catch (e) { err = e; await new Promise(r => setTimeout(r, 1500)) } finally { clearTimeout(idle) }
+  }
+  if (crypto.createHash('sha256').update(fs.readFileSync(part)).digest('hex') !== JAR.sha) { fs.rmSync(part); throw new Error('ViaProxy: wrong checksum') } fs.renameSync(part, f); return f
 }
 /** Java 17 or newer: the ones Minecraft installs for itself, then the system's. */
 async function java() {
@@ -41,4 +48,4 @@ class Bridge {
   }
   stop() { this.life = null; try { this.srv?.close() } catch {} this.srv = null; const p = this.p; this.p = null; if (p) { p.removeAllListeners('exit'); p.kill() } }
 }
-module.exports = { Bridge, NEWER, NATIVE }
+module.exports = { Bridge, NEWER, NATIVE, jar }

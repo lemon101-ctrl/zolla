@@ -48,6 +48,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
+import net.minecraft.network.protocol.game.ServerboundClientTickEndPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -65,9 +66,9 @@ public class ZollaMod implements ClientModInitializer {
     static final Logger LOG = LoggerFactory.getLogger("Zolla");
     private static final Pattern CALL = Pattern.compile("^\\s*zolla(?:[\\s,:!.]+(.*))?$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     /** What the bot may send. Everything else (keep-alives, settings, teleport confirmations...) is already handled by the game. */
-    private static final Set<String> BOT = Set.of("Pos", "PosRot", "Rot", "StatusOnly", "ServerboundPlayerInputPacket", "ServerboundPlayerCommandPacket", "ServerboundPlayerActionPacket", "ServerboundUseItemOnPacket", "ServerboundUseItemPacket", "ServerboundAttackPacket", "ServerboundInteractPacket", "ServerboundPunchPacket", "ServerboundSetCarriedItemPacket", "ServerboundContainerClickPacket", "ServerboundContainerClosePacket", "ServerboundContainerButtonClickPacket", "ServerboundPlaceRecipePacket", "ServerboundClientCommandPacket", "ServerboundSelectTradePacket");
+    private static final Set<String> BOT = Set.of("Pos", "PosRot", "Rot", "StatusOnly", "ServerboundPlayerInputPacket", "ServerboundPlayerCommandPacket", "ServerboundPlayerActionPacket", "ServerboundUseItemOnPacket", "ServerboundUseItemPacket", "ServerboundAttackPacket", "ServerboundInteractPacket", "ServerboundPunchPacket", "ServerboundSwingPacket", "ServerboundSetCarriedItemPacket", "ServerboundContainerClickPacket", "ServerboundContainerClosePacket", "ServerboundContainerButtonClickPacket", "ServerboundPlaceRecipePacket", "ServerboundClientCommandPacket", "ServerboundSelectTradePacket", "ServerboundClientTickEndPacket");
     /** What the game itself must not send while the bot is moving the player. */
-    private static final Set<String> MUTED = Set.of("Pos", "PosRot", "Rot", "StatusOnly", "ServerboundPlayerInputPacket", "ServerboundPlayerCommandPacket", "ServerboundSetCarriedItemPacket", "ServerboundPlayerActionPacket", "ServerboundUseItemPacket", "ServerboundUseItemOnPacket");
+    private static final Set<String> MUTED = Set.of("Pos", "PosRot", "Rot", "StatusOnly", "ServerboundPlayerInputPacket", "ServerboundPlayerCommandPacket", "ServerboundSetCarriedItemPacket", "ServerboundPlayerActionPacket", "ServerboundUseItemPacket", "ServerboundUseItemOnPacket", "ServerboundClientTickEndPacket");
 
     private final Minecraft mc = Minecraft.getInstance();
     private final String secret = HexFormat.of().formatHex(new SecureRandom().generateSeed(24));
@@ -80,12 +81,13 @@ public class ZollaMod implements ClientModInitializer {
     private volatile double[] pose; // x y z yaw pitch
     private float yaw;
     private float pitch;
-    private boolean fresh;
+    private volatile int grace; // ticks in which a turned view is not the player's doing
     private String pending;
     private int ticks;
 
     /** One connection to a server. `frames` holds everything received since joining, until Zolla has read it. */
     private static class Session {
+        boolean moved; // a position was sent in the current client tick
         final Channel channel;
         final LinkedBlockingQueue<Frame> frames = new LinkedBlockingQueue<>();
         volatile byte[] login;
@@ -226,7 +228,7 @@ public class ZollaMod implements ClientModInitializer {
         this.mc.execute(() -> {
             if (this.drive == on) return;
             this.pose = null;
-            this.fresh = true;
+            this.grace = 10;
             this.drive = on;
             this.resync();
             this.send(obj(on ? "driving" : "released", null, null));
@@ -241,7 +243,15 @@ public class ZollaMod implements ClientModInitializer {
     }
 
     private void write(final Session s, final Packet<?> p) {
-        s.channel.eventLoop().execute(() -> s.out.writeAndFlush(p));
+        s.channel.eventLoop().execute(() -> { this.tickOrder(s, p); s.out.writeAndFlush(p); });
+    }
+
+    /** The server accepts one position per client tick; when control changes hands mid-tick, close the open tick first. Event loop only. */
+    private void tickOrder(final Session s, final Object p) {
+        if (p instanceof ServerboundClientTickEndPacket) { s.moved = false; return; }
+        if (!(p instanceof ServerboundMovePlayerPacket m) || !m.hasPosition()) return;
+        if (s.moved) s.out.write(ServerboundClientTickEndPacket.INSTANCE);
+        s.moved = true;
     }
 
     // ---- the real connection ----
@@ -294,9 +304,17 @@ public class ZollaMod implements ClientModInitializer {
             public void handlerAdded(final ChannelHandlerContext ctx) { s.out = ctx; }
 
             @Override
+            public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
+                final String n = msg.getClass().getSimpleName();
+                if (n.equals("ClientboundPlayerPositionPacket") || n.equals("ClientboundPlayerRotationPacket")) { ZollaMod.this.grace = 10; ZollaMod.this.pose = null; }
+                ctx.fireChannelRead(msg);
+            }
+
+            @Override
             public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
                 final String n = msg.getClass().getSimpleName();
                 if (ZollaMod.this.drive && MUTED.contains(n)) { promise.trySuccess(); return; }
+                ZollaMod.this.tickOrder(s, msg);
                 // Ask for the full registries, so that Zolla can read them too.
                 ctx.write(msg instanceof ServerboundSelectKnownPacks ? new ServerboundSelectKnownPacks(List.of()) : msg, promise);
             }
@@ -353,7 +371,7 @@ public class ZollaMod implements ClientModInitializer {
                 if (c == null) continue;
                 if (codec == null) codec = GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(c.registryAccess()), new GameProtocols.Context() {
                     @Override public boolean hasInfiniteMaterials() { return false; }
-                    @Override public boolean canUseCommandBlocks() { return false; }
+                    public boolean canUseCommandBlocks() { return false; }
                 });
                 final Packet<?> p;
                 try {
@@ -403,7 +421,7 @@ public class ZollaMod implements ClientModInitializer {
             this.pose = new double[] {m.getX(o[0]), m.getY(o[1]), m.getZ(o[2]), m.getYRot((float) o[3]), m.getXRot((float) o[4])};
         } else if (p instanceof ServerboundSetCarriedItemPacket h) {
             this.mc.execute(() -> { if (this.mc.player != null) this.mc.player.getInventory().setSelectedSlot(h.getSlot()); });
-        } else if (n.equals("ServerboundPunchPacket")) {
+        } else if (n.equals("ServerboundPunchPacket") || n.equals("ServerboundSwingPacket")) {
             this.mc.execute(() -> { if (this.mc.player != null) this.mc.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false); });
         } else if (n.equals("ServerboundContainerClosePacket")) {
             this.mc.execute(() -> { if (this.mc.player != null) this.mc.player.clientSideCloseContainer(); this.resync(); });
@@ -421,15 +439,16 @@ public class ZollaMod implements ClientModInitializer {
             o.addProperty("yaw", me.getYRot());
             o.addProperty("pitch", me.getXRot());
             o.addProperty("slot", me.getInventory().getSelectedSlot());
+            if (this.ticks % 100 == 0 && this.mc.getCurrentServer() != null) this.send(obj("server", "text", this.mc.getCurrentServer().ip));
             if (this.ticks++ % 2 == 0) this.send(o);
             return;
         }
         final double[] p = this.pose;
-        final boolean turned = !this.fresh && (Math.abs(me.getYRot() - this.yaw) > 1.5 || Math.abs(me.getXRot() - this.pitch) > 1.5);
+        final boolean turned = this.grace <= 0 && (Math.abs(me.getYRot() - this.yaw) > 1.5 || Math.abs(me.getXRot() - this.pitch) > 1.5);
         boolean key = false;
         if (this.mc.gui.screen() == null) for (final KeyMapping k : List.of(this.mc.options.keyUp, this.mc.options.keyDown, this.mc.options.keyLeft, this.mc.options.keyRight, this.mc.options.keyJump, this.mc.options.keyAttack, this.mc.options.keyUse)) key |= k.isDown();
         if (key || turned) { this.drive(false); this.send(obj("touch", null, null)); return; }
-        this.fresh = false;
+        if (this.grace > 0) this.grace--;
         if (p != null) {
             me.setPos(p[0], p[1], p[2]);
             me.setDeltaMovement(0, 0, 0);

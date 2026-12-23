@@ -17,7 +17,8 @@ class Survive {
     if (inLava) return this.take('lava', () => this.escape())
     if ((b.oxygenLevel ?? 20) < 7 && head?.name === 'water') return this.take('air', async cut => { const t = Date.now(); while (!cut() && Date.now() - t < 12000 && b.blockAt(b.entity.position.offset(0, 1.6, 0))?.name === 'water') { b.setControlState('jump', true); await sleep(100) } })
     if (duel || a.task?.name === 'pvp') return // the duel has its own retreat rule
-    const near = this.threats(b.health < 9 ? 14 : 7).filter(e => e.name !== 'creeper' || e.position.distanceTo(b.entity.position) < 6)
+    if (a.combat.active && a.combat.target?.name !== 'creeper') { const c = this.nearest(e => e.name === 'creeper' && Math.abs(e.position.y - b.entity.position.y) < 4 && e.position.distanceTo(b.entity.position) < 6); if (c && this.sees(c)) { a.combat.target = c; a.combat.last = null } }
+    const near = this.threats(b.health < 9 ? 14 : 7).filter(e => e.name !== 'creeper' || e.position.distanceTo(b.entity.position) < 9)
     if (b.health < 7 && (near.length || this.food(true) || b.health < this.hp)) { this.hp = b.health; return this.take('retreat', cut => this.retreat(cut)) } this.hp = b.health
     if (a.combat.active) return
     if (near.length) { const e = near.sort((x, y) => x.position.distanceTo(b.entity.position) - y.position.distanceTo(b.entity.position))[0]; if (this.sees(e)) { const armed = !!a.combat.weapon(); if ((e.name === 'creeper' && !armed) || near.length > 4 || (b.health < 10 && !armed)) return this.take('retreat', cut => this.retreat(cut)); return this.take('fight', () => this.fight(e)) } }

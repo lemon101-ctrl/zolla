@@ -9,6 +9,8 @@ Un compagno per Minecraft Java che entra nel tuo server o Realm, capisce quello 
 - `training/`: genera i testi e addestra il modello linguistico (4,8 milioni di parametri, a caratteri) e quello PvP (PPO contro sé stesso in un simulatore). Nessun modello preaddestrato.
 - `bot/`: il giocatore. Inferenza in JavaScript puro, pianificazione di raccolta e crafting, sopravvivenza, farm, combattimento. Il protocollo di rete è gestito da [mineflayer](https://github.com/PrismarineJS/mineflayer).
 - `app/`: l'interfaccia Electron. Le texture vengono lette dal Minecraft installato sul PC; qui non sono distribuite.
+- `mod/`: mod Fabric (26.4.1) che fa giocare Zolla con il tuo personaggio. `mod/build.sh` la compila.
+- `bridge/`: plugin per [ViaProxy](https://github.com/ViaVersion/ViaProxy) (GPL-3.0), scaricato dal sito ufficiale quando serve, per le versioni 26.2-26.4.1.
 - `bot/relay.js`: permette di guardare e comandare la partita dal client originale, su `localhost:25570`.
 
 ## Risultati misurati
@@ -17,10 +19,13 @@ Un compagno per Minecraft Java che entra nel tuo server o Realm, capisce quello 
 |---|---|
 | Frasi mai viste in addestramento | 48/56 |
 | PvP nel simulatore, contro script | 91,4% |
-| PvP su server 1.20.4, contro script | spada 5/6, scudo 4/5 (con pesi precedenti) |
-| Connessione e raccolta | 1.8.8, 1.16.5, 1.18.2, 1.20.4, 1.21.4 |
+| PvP su server 1.20.4, contro script | spada 5/6, ascia 5/8, scudo 5/8, sumo 8/8, cristalli 6/6 |
+| Creeper e altri mob, 1.20.4 | 16/16 senza morire |
+| Costruzione da `.schem`, 1.20.4 | 167/167 blocchi con orientamento giusto |
+| Canna automatica con pistoni e osservatori | costruita dal bot, 16 canne in 80 minuti di gioco |
+| Connessione e raccolta | 1.8.8, 1.16.5, 1.18.2, 1.20.4, 1.21.4, 26.4.1 (tramite ViaProxy) |
 
-Non ancora provati: accesso Microsoft e Realms con un account reale, client originale con versioni diverse dalla 1.20.4, costruzione da `.schem`, ascia/arco/sumo/cristalli su un server vero. Sulla 1.12.2 la connessione riesce, ma la raccolta non è stata confermata.
+Non ancora provati: accesso Microsoft e Realms con un account reale, client originale con versioni diverse dalla 1.20.4, arco da solo, giocatori umani. Sulla 1.12.2 la connessione riesce, ma la raccolta non è stata confermata.
 
 ## Sviluppo
 

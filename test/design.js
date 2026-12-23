@@ -1,5 +1,5 @@
 // Places a design with commands and measures what it makes. node test/design.js name [minutes of game time]
-const { DESIGNS } = require('../bot/designs'); const { execFileSync } = require('child_process'); const rc = (...c) => { let r = ''; while (c.length) r += execFileSync('node', [__dirname + '/rcon.js', '25601', 'localtest', c.splice(0, 40).join(' || ')]); return r }
+const { DESIGNS } = require('../bot/designs'); const { execFileSync } = require('child_process'); const rc = (...c) => { let r = ''; while (c.length) r += execFileSync('node', [__dirname + '/rcon.js', process.env.RCON || '25601', 'localtest', c.splice(0, 40).join(' || ')]); return r }
 const [, , name, min = 20] = process.argv; const d = DESIGNS[name](); const O = [8000, 100, 8000]; const at = p => p.map((v, i) => v + O[i]).join(' ')
 const st = q => { const s = { ...(q.s || {}) }; if (q.f) s.facing = q.f; const k = Object.entries(s).map(([a, b]) => `${a}=${b}`).join(','); return `minecraft:${q.b}${k ? `[${k}]` : ''}` }
 rc('forceload add 7980 7980 8030 8030', 'gamerule doMobSpawning false', 'fill 7985 90 7985 8015 99 8015 stone', 'fill 7985 100 7985 8015 109 8015 air', 'fill 7985 110 7985 8015 119 8015 air', 'kill @e[type=!player]'); if (d.dig) rc(...d.dig.map(p => `setblock ${at(p)} air`))

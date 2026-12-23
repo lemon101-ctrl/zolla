@@ -47,7 +47,7 @@ class Combat {
     const o = this.obs(); const far = this.h > 16 || Math.abs(e.position.y - b.entity.position.y) > 3.5
     if (far) { this.release(); if (!b.pathfinder.isMoving()) b.pathfinder.setGoal(new goals.GoalFollow(e, 2), true); return } else if (b.pathfinder.goal) { b.pathfinder.setGoal(null); b.clearControlStates() }
     const a = this.policy_(o); const creeper = e.name === 'creeper'
-    if (creeper && this.h < 4 && this.cd < this.spd) { a.forward = -1; a.sprint = false } // hit, then step away from the blast
+    if (creeper && this.creeper(e)) return
     if (a.use !== 'none' && !this.can[a.use]) a.use = 'none'; if (a.use === 'eat' && b.health > 14) a.use = 'none'
     // The sim has open terrain: walk around walls and never step over an edge the sensors see.
     const dirs = { f: o[30] * 8, b: o[31] * 8, r: o[32] * 8, l: o[33] * 8 }; if (a.forward > 0 && dirs.f < 1.5) a.forward = 0; if (a.forward < 0 && dirs.b < 1.5) a.forward = 0; if (a.strafe > 0 && dirs.r < 1.5) a.strafe = 0; if (a.strafe < 0 && dirs.l < 1.5) a.strafe = 0
@@ -58,6 +58,15 @@ class Combat {
     this.aim(a.use === 'bow'); b.setControlState('forward', a.forward > 0); b.setControlState('back', a.forward < 0); b.setControlState('right', a.strafe > 0); b.setControlState('left', a.strafe < 0); b.setControlState('jump', a.jump || !!b.entity.isInWater); b.setControlState('sprint', a.sprint && a.forward > 0)
     this.item(a.use)
     if (a.attack && this.use === 'none' && !this.swap && this.reach() <= 3 && (this.old || this.fast ? this.cd >= 2 : this.cd >= this.spd * 0.9)) { b.attack(e); this.cd = 0 }
+  }
+  /** Creepers: hit at full reach with a charged weapon, otherwise run; a hissing one is only hit if there is still time. */
+  creeper(e) {
+    const b = this.bot; const me = b.entity.position; const all = Object.values(b.entities).filter(x => x.name === 'creeper' && x.isValid && x.position.distanceTo(me) < 8); const lit = x => { const s = x.metadata?.[16]; return s === 1 || (s === undefined && x.position.distanceTo(me) < 3) }; const hiss = all.some(lit); const near = all.filter(x => x !== e).some(x => x.position.distanceTo(me) < 4.5); if (this.foe !== e.id) { this.foe = e.id; this.fuse = 0 } this.fuse = hiss ? this.fuse + 1 : Math.max(0, this.fuse - 1); const ready = this.old || this.fast ? this.cd >= 5 : this.cd >= this.spd * 0.95; const r = this.reach()
+    this.item('none'); if (ready && r <= 3 && this.fuse < (all.length > 1 ? 8 : 18)) { this.aim(false); b.attack(e); this.cd = 0; return true }
+    const away = near || (this.fuse > 0 ? (this.h < 8 && !(ready && this.fuse < 6 && r < 3.6)) : !ready && this.h < 5.5); const d = e.position.minus(me).scaled(0); for (const x of all.length ? all : [e]) { const v = me.minus(x.position); const n = Math.max(0.5, Math.hypot(v.x, v.z)); d.x += v.x / n / n; d.z += v.z / n / n } if (!away) { d.x = me.x - e.position.x; d.z = me.z - e.position.z } let yaw = away ? Math.atan2(-d.x, -d.z) : Math.atan2(d.x, d.z)
+    if (away) { let best = -1; for (const k of [0, 0.6, -0.6, 1.2, -1.2]) { const y = yaw + k; const p = b.entity.position; let free = 0; while (free < 6) { const q = p.offset(-Math.sin(y) * (free + 1), 0, -Math.cos(y) * (free + 1)); const f = b.blockAt(q.offset(0, 1.1, 0), false); const g = b.blockAt(q.offset(0, 0.1, 0), false); const g2 = b.blockAt(q.offset(0, 2.1, 0), false); if (f?.boundingBox === 'block' || (g?.boundingBox === 'block' && g2?.boundingBox === 'block')) break; free++ } const v = Math.min(free, this.edge(-Math.sin(y), -Math.cos(y))) - Math.abs(k); if (v > best) { best = v; this.flee = y } } yaw = this.flee }
+    const go = away || this.h > 2.6; if (away) b.look(yaw, 0, true); else this.aim(false)
+    b.setControlState('back', false); b.setControlState('left', false); b.setControlState('right', false); b.setControlState('forward', go); b.setControlState('sprint', go); b.setControlState('jump', (go && b.entity.isCollidedHorizontally) || !!b.entity.isInWater); return true
   }
   attackSpeed() { const at = this.bot.entity.attributes || {}; const k = Object.keys(at).find(k => /attack_?speed/i.test(k)); return k ? at[k].value ?? 4 : 4 }
   policy_(o) { return this.a.policy.act(o) }
