@@ -1,0 +1,125 @@
+# id|it|en|es|fr|de   (kind sections)
+[items]
+oak_log|legno,legna,tronchi,tronchi di quercia|wood,logs,oak logs|madera,troncos|bois,bûches|holz,baumstämme
+oak_planks|assi,assi di quercia,tavole|planks,oak planks|tablones,tablas|planches|bretter,holzbretter
+stick|bastoni,bastoncini|sticks|palos|bâtons|stöcke
+cobblestone|pietrisco,ciottoli,cobble|cobblestone,cobble|roca,adoquines|pierre taillée,cobble|bruchstein
+stone|pietra|stone|piedra|pierre|stein
+dirt|terra|dirt|tierra|terre|erde
+sand|sabbia|sand|arena|sable|sand
+gravel|ghiaia|gravel|grava|gravier|kies
+glass|vetro|glass|vidrio,cristal|verre|glas
+coal|carbone|coal|carbón|charbon|kohle
+iron_ingot|ferro,lingotti di ferro|iron,iron ingots|hierro,lingotes de hierro|fer,lingots de fer|eisen,eisenbarren
+gold_ingot|oro,lingotti d'oro|gold,gold ingots|oro,lingotes de oro|or,lingots d'or|gold,goldbarren
+copper_ingot|rame,lingotti di rame|copper,copper ingots|cobre|cuivre|kupfer
+diamond|diamanti,diamante,diamantini|diamonds,diamond|diamantes,diamante|diamants,diamant|diamanten,diamant
+emerald|smeraldi,smeraldo|emeralds|esmeraldas|émeraudes|smaragde
+redstone|redstone,pietrarossa|redstone|redstone|redstone|redstone
+lapis_lazuli|lapislazzuli,lapis|lapis,lapis lazuli|lapislázuli|lapis-lazuli|lapislazuli
+netherite_ingot|netherite,lingotti di netherite|netherite,netherite ingots|netherita|netherite|netherit
+quartz|quarzo|quartz|cuarzo|quartz|quarz
+obsidian|ossidiana|obsidian|obsidiana|obsidienne|obsidian
+crafting_table|banco da lavoro,crafting table,tavolo da lavoro|crafting table,workbench|mesa de trabajo|établi|werkbank
+furnace|fornace|furnace|horno|four,fourneau|ofen
+chest|cassa,baule,chest|chest|cofre|coffre|truhe
+torch|torce,torcia|torches,torch|antorchas|torches|fackeln
+bed|letto|bed|cama|lit|bett
+shield|scudo|shield|escudo|bouclier|schild
+bow|arco|bow|arco|arc|bogen
+arrow|frecce|arrows|flechas|flèches|pfeile
+bucket|secchio|bucket|cubo|seau|eimer
+water_bucket|secchio d'acqua|water bucket|cubo de agua|seau d'eau|wassereimer
+bread|pane|bread|pan|pain|brot
+wheat|grano|wheat|trigo|blé|weizen
+wheat_seeds|semi,semi di grano|seeds,wheat seeds|semillas|graines|samen
+carrot|carote,carota|carrots,carrot|zanahorias|carottes|karotten
+potato|patate,patata|potatoes,potato|patatas,papas|pommes de terre,patates|kartoffeln
+sugar_cane|canna da zucchero|sugar cane|caña de azúcar|canne à sucre|zuckerrohr
+cooked_beef|bistecche,bistecca|steak,steaks,cooked beef|filetes|steaks|steaks
+golden_apple|mele d'oro,mela d'oro|golden apples,golden apple,gapples|manzanas doradas|pommes dorées|goldene äpfel
+ender_pearl|perle di ender,ender pearl,perle dell'end|ender pearls,pearls|perlas de ender|perles de l'ender|enderperlen
+blaze_rod|verghe di blaze|blaze rods|varas de blaze|bâtons de blaze|lohenruten
+gunpowder|polvere da sparo|gunpowder|pólvora|poudre à canon|schwarzpulver
+string|filo,ragnatele|string|hilo|ficelle|fäden
+bone|ossa|bones|huesos|os|knochen
+leather|cuoio,pelle|leather|cuero|cuir|leder
+white_wool|lana|wool|lana|laine|wolle
+paper|carta|paper|papel|papier|papier
+book|libri,libro|books,book|libros|livres|bücher
+hopper|tramogge,hopper|hoppers,hopper|tolvas|entonnoirs|trichter
+piston|pistoni|pistons|pistones|pistons|kolben
+rail|binari|rails|raíles|rails|schienen
+wooden_pickaxe|piccone di legno|wooden pickaxe|pico de madera|pioche en bois|holzspitzhacke
+stone_pickaxe|piccone di pietra|stone pickaxe|pico de piedra|pioche en pierre|steinspitzhacke
+iron_pickaxe|piccone di ferro|iron pickaxe,iron pick|pico de hierro|pioche en fer|eisenspitzhacke
+diamond_pickaxe|piccone di diamante,piccone in diamante|diamond pickaxe,diamond pick|pico de diamante|pioche en diamant|diamantspitzhacke
+stone_sword|spada di pietra|stone sword|espada de piedra|épée en pierre|steinschwert
+iron_sword|spada di ferro|iron sword|espada de hierro|épée en fer|eisenschwert
+diamond_sword|spada di diamante|diamond sword|espada de diamante|épée en diamant|diamantschwert
+iron_axe|ascia di ferro|iron axe|hacha de hierro|hache en fer|eisenaxt
+diamond_axe|ascia di diamante|diamond axe|hacha de diamante|hache en diamant|diamantaxt
+iron_shovel|pala di ferro|iron shovel|pala de hierro|pelle en fer|eisenschaufel
+iron_helmet|elmo di ferro|iron helmet|casco de hierro|casque en fer|eisenhelm
+iron_chestplate|corazza di ferro|iron chestplate|peto de hierro|plastron en fer|eisenharnisch
+iron_leggings|gambali di ferro|iron leggings|grebas de hierro|jambières en fer|eisenbeinschutz
+iron_boots|stivali di ferro|iron boots|botas de hierro|bottes en fer|eisenstiefel
+diamond_helmet|elmo di diamante|diamond helmet|casco de diamante|casque en diamant|diamanthelm
+diamond_chestplate|corazza di diamante|diamond chestplate|peto de diamante|plastron en diamant|diamantharnisch
+diamond_leggings|gambali di diamante|diamond leggings|grebas de diamante|jambières en diamant|diamantbeinschutz
+diamond_boots|stivali di diamante|diamond boots|botas de diamante|bottes en diamant|diamantstiefel
+enchanting_table|tavolo degli incantesimi|enchanting table|mesa de encantamientos|table d'enchantement|zaubertisch
+anvil|incudine|anvil|yunque|enclume|amboss
+tnt|tnt,dinamite|tnt|tnt,dinamita|tnt|tnt
+flint_and_steel|acciarino|flint and steel|mechero|briquet|feuerzeug
+fishing_rod|canna da pesca|fishing rod|caña de pescar|canne à pêche|angel
+apple|mele,mela|apples,apple|manzanas|pommes|äpfel
+smooth_stone|pietra liscia|smooth stone|piedra lisa|pierre lisse|glatter stein
+stone_bricks|mattoni di pietra|stone bricks|ladrillos de piedra|briques en pierre|steinziegel
+ladder|scale,scala a pioli|ladders,ladder|escaleras de mano|échelles|leitern
+oak_door|porta,porta di legno|door,wooden door|puerta|porte|tür
+oak_boat|barca|boat|barca,bote|bateau|boot
+[mobs]
+zombie|zombie,zombi|zombies,zombie|zombis,zombi|zombies,zombie|zombies,zombie
+skeleton|scheletri,scheletro|skeletons,skeleton|esqueletos,esqueleto|squelettes,squelette|skelette,skelett
+creeper|creeper|creepers,creeper|creepers,creeper|creepers,creeper|creeper
+spider|ragni,ragno|spiders,spider|arañas,araña|araignées,araignée|spinnen,spinne
+enderman|enderman|endermen,enderman|endermans,enderman|endermen,enderman|endermen,enderman
+witch|streghe,strega|witches,witch|brujas,bruja|sorcières,sorcière|hexen,hexe
+slime|slime|slimes,slime|slimes,slime|slimes,slime|schleime,schleim
+blaze|blaze|blazes,blaze|blazes,blaze|blazes,blaze|lohen,lohe
+ghast|ghast|ghasts,ghast|ghasts,ghast|ghasts,ghast|ghasts,ghast
+drowned|annegati|drowned|ahogados|noyés|ertrunkene
+phantom|phantom,fantasmi|phantoms,phantom|fantasmas|phantoms|phantome
+pillager|predoni,saccheggiatori|pillagers,pillager|saqueadores|pillards|plünderer
+cow|mucche,mucca|cows,cow|vacas,vaca|vaches,vache|kühe,kuh
+pig|maiali,maiale|pigs,pig|cerdos,cerdo|cochons,cochon|schweine,schwein
+sheep|pecore,pecora|sheep|ovejas,oveja|moutons,mouton|schafe,schaf
+chicken|galline,gallina,polli|chickens,chicken|gallinas,pollos|poulets,poules|hühner,huhn
+rabbit|conigli|rabbits,rabbit|conejos|lapins|kaninchen
+squid|calamari|squids,squid|calamares|poulpes|tintenfische
+[farms]
+enderman|enderman|enderman,endermen|enderman|enderman|enderman
+iron|ferro,golem di ferro,golem|iron,iron golem|hierro,golems de hierro|fer,golems de fer|eisen,eisengolem
+creeper|creeper,polvere da sparo|creeper,gunpowder|creepers,pólvora|creepers,poudre à canon|creeper,schwarzpulver
+mob|mob,mostri|mob,mobs,hostile mob|mobs,monstruos|mobs,monstres|mob,monster
+wheat|grano|wheat|trigo|blé|weizen
+carrot|carote|carrot|zanahorias|carottes|karotten
+potato|patate|potato|patatas|pommes de terre|kartoffel
+sugar_cane|canna da zucchero|sugar cane|caña de azúcar|canne à sucre|zuckerrohr
+cactus|cactus|cactus|cactus|cactus|kaktus
+bamboo|bambù|bamboo|bambú|bambou|bambus
+pumpkin|zucche|pumpkin|calabazas|citrouilles|kürbis
+melon|angurie,meloni|melon|sandías|pastèques|melonen
+chicken|galline,polli|chicken|gallinas,pollos|poulets|hühner
+cow|mucche|cow|vacas|vaches|kuh
+slime|slime|slime|slime|slime|schleim
+blaze|blaze|blaze|blaze|blaze|lohen
+gold|oro,piglin|gold,piglin|oro,piglins|or,piglins|gold,piglin
+guardian|guardiani|guardian|guardianes|gardiens|wächter
+raid|raid,incursioni|raid|raids|raids|raid
+villager|villici,villager|villager|aldeanos|villageois|dorfbewohner
+kelp|alghe,kelp|kelp|algas|varech|seetang
+xp|esperienza,xp|xp,experience|experiencia,xp|xp,expérience|xp,erfahrung
+wood|legno,alberi|wood,tree|madera,árboles|bois,arbres|holz,baum
+honey|miele,api|honey,bee|miel,abejas|miel,abeilles|honig,bienen

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+training/*.log
+training/*.pt
+training/__pycache__/
+model/pvp_parity.json
+logs/
+*.log

@@ -1,0 +1,28 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Zolla</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="stage"><canvas id="view" tabindex="0"></canvas><div id="tags"></div>
+ <div id="empty"><h1 data-i="emptyT"></h1><p data-i="emptyP"></p></div>
+ <header id="hud" hidden><span id="who"></span><span id="pos"></span><span id="task"></span></header>
+ <div id="vit" hidden><div id="hearts"></div><div id="foods"></div><b id="xp"></b><ol id="hot"></ol></div>
+ <img id="held" alt="" hidden>
+ <div id="tools" hidden><button id="orig" data-i="orig"></button><button id="cam"></button><button id="halt" class="warn" data-i="halt"></button></div>
+ <div id="cross" hidden></div>
+ <section id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT" data-i="askT"></h2><p data-i="askP"></p><div><button id="aGo" class="main" data-i="aGo"></button><button id="aMe" data-i="aMe"></button><button id="aStop" data-i="aStop"></button></div></section>
+ <section id="how" hidden role="dialog" aria-labelledby="howT"><h2 id="howT" data-i="howT"></h2><ol><li id="how1"></li><li data-i="how2"></li><li><span data-i="how3"></span> <output id="how4">localhost:25570</output></li></ol><p data-i="how5"></p><div><button id="howX" data-i="howX"></button></div></section>
+ <p id="mhint" hidden data-i="mhint"></p>
+</main>
+<aside>
+ <form id="con"><div class="row"><h2 data-i="join"></h2><select id="lang" aria-label="Lingua"><option value="it">Italiano</option><option value="en">English</option></select></div>
+  <div class="seg" role="radiogroup"><label><input type="radio" name="k" value="server" checked><span data-i="server"></span></label><label><input type="radio" name="k" value="realm"><span>Realm</span></label></div>
+  <label class="f"><span id="addrL"></span><input id="addr" required autocomplete="off" spellcheck="false"></label>
+  <label class="f"><span data-i="acc"></span><input id="acc" required autocomplete="off" spellcheck="false" type="email"></label>
+  <label class="f"><span data-i="owner"></span><input id="owner" autocomplete="off" spellcheck="false"></label>
+  <label class="f"><span data-i="ver"></span><select id="ver"></select></label>
+  <button class="main" data-i="go"></button><p class="note" data-i="rules"></p><button type="button" id="out" class="link" data-i="logout"></button></form>
+ <section id="msa" hidden><h2 data-i="msaT"></h2><p data-i="msaP"></p><output id="code"></output><button id="msaB" class="main" data-i="msaB"></button></section>
+ <section id="live" hidden><div class="row"><strong id="srv"></strong><button id="bye" class="link" data-i="bye"></button></div></section>
+ <div id="log" role="log" aria-live="polite"></div>
+ <div id="sugg"></div>
+ <form id="say"><input id="msg" autocomplete="off" maxlength="200"><button class="main" data-i="send"></button><button type="button" id="sch" data-i="sch"></button></form>
+</aside><script type="module" src="ui.js"></script></body></html>

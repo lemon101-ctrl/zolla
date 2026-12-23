@@ -1,0 +1,47 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zolla, un compagno per Minecraft che gira sul tuo PC</title>
+<meta name="description" content="Bot per Minecraft Java con modelli addestrati da zero, in locale sul tuo PC."><link rel="icon" href="icon.png">
+<style>
+:root{--bg:#1c1916;--panel:#26221e;--line:#3b352e;--text:#f0e9dd;--soft:#b5a998;--grass:#9ac64a;--ink:#1a2108;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding:0 24px}header.w{display:flex;align-items:center;gap:12px;padding-top:20px;padding-bottom:20px}header img{width:32px;image-rendering:pixelated}header b{flex:1;font:700 20px Bahnschrift,"Segoe UI",sans-serif}
+h1,h2{font-family:Bahnschrift,"Segoe UI",sans-serif;line-height:1.12;text-wrap:balance}h1{font-size:clamp(34px,6vw,58px);margin:44px 0 16px;max-width:17ch}h2{font-size:28px;margin:72px 0 16px}
+p{max-width:64ch}.soft{color:var(--soft)}a{color:var(--grass)}
+.dl{display:inline-block;background:var(--grass);color:var(--ink);font-weight:700;text-decoration:none;padding:14px 24px;border-radius:5px;margin:12px 0 4px}.dl:hover{background:#b0dc5e}:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+button{font:inherit;font-size:15px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+figure{margin:40px 0 0}figure img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}figcaption{color:var(--soft);font-size:15px;margin-top:10px}
+ul.say{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}ul.say li{background:#46581f;border-radius:6px;padding:8px 14px}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);padding:12px 16px 12px 0;vertical-align:top}td:first-child{width:38%;font-weight:600}
+li{margin:6px 0;max-width:66ch}footer{border-top:1px solid var(--line);margin-top:80px;padding:24px 0 48px;font-size:15px;color:var(--soft)}
+html[lang=it] .en,html[lang=en] .it{display:none}
+@media(max-width:600px){td,td:first-child{display:block;width:auto}td+td{border:0;padding-top:0}}
+</style></head><body>
+<header class="w"><img src="icon.png" alt=""><b>Zolla</b><button id="l" type="button">English</button></header>
+<main class="w">
+<h1><span class="it">Gli scrivi cosa ti serve, lui gioca.</span><span class="en">Tell it what you need. It plays.</span></h1>
+<p class="it">Zolla entra nel tuo server o Realm di Minecraft Java con un account tuo. Raccoglie, costruisce, combatte e ti risponde in chat. I suoi modelli sono addestrati da zero e girano sul tuo PC.</p>
+<p class="en">Zolla joins your Minecraft Java server or Realm with an account of yours. It gathers, builds, fights and answers in chat. Its models are trained from scratch and run on your PC.</p>
+<a class="dl" href="https://github.com/lemon101-ctrl/zolla/releases/latest/download/Zolla-Setup.exe"><span class="it">Scarica per Windows</span><span class="en">Download for Windows</span></a>
+<p class="soft it">Windows 10/11, 64 bit. L'installer non è firmato: Windows mostrerà un avviso di SmartScreen. Il codice è <a href="https://github.com/lemon101-ctrl/zolla">pubblico</a>.</p>
+<p class="soft en">Windows 10/11, 64-bit. The installer is unsigned, so Windows will show a SmartScreen warning. The code is <a href="https://github.com/lemon101-ctrl/zolla">public</a>.</p>
+<figure><img src="pausa.png" width="1264" height="761" alt="Zolla"><figcaption><span class="it">Se tocchi la sua finestra si ferma e ti chiede il permesso di riprendere.</span><span class="en">Touch its window and it stops, then asks permission to carry on.</span></figcaption></figure>
+
+<h2><span class="it">Cosa puoi scrivergli</span><span class="en">What you can type</span></h2>
+<ul class="say it"><li>prendi 32 ferro</li><li>fammi una spada di diamante</li><li>costruisci una farm di grano</li><li>cerca una farm di enderman</li><li>seguimi</li><li>sfidami</li></ul>
+<ul class="say en"><li>get 32 iron</li><li>make me a diamond sword</li><li>build a wheat farm</li><li>find an enderman farm</li><li>follow me</li><li>fight me</li></ul>
+<p class="it">Capisce italiano e inglese, e in parte spagnolo, francese e tedesco. Se gli manca un materiale o un attrezzo, va a procurarselo. Se ha poca vita si ritira e mangia.</p>
+<p class="en">It understands Italian and English, plus some Spanish, French and German. If it lacks a material or a tool, it goes and gets it. When health is low it retreats and eats.</p>
+
+<h2><span class="it">Guardalo nel Minecraft originale</span><span class="en">Watch it in the original Minecraft</span></h2>
+<p class="it">La finestra di Zolla ridisegna quello che vede il bot. Se preferisci il gioco vero, apri il tuo Minecraft e collegati a <code>localhost:25570</code>: vedi la sua partita dal vivo e puoi prendere i comandi.</p>
+<p class="en">Zolla's window redraws what the bot sees. If you prefer the real game, open your Minecraft and join <code>localhost:25570</code>: you see its session live and can take over.</p>
+<figure><img src="originale.png" width="1264" height="761" loading="lazy" alt="Istruzioni / Instructions"></figure>
+
+<h2><span class="it">Cosa è stato provato</span><span class="en">What has been tested</span></h2>
+<table class="it"><tr><td>Frasi mai viste</td><td>48 su 56 capite. Circa una su sette può essere fraintesa.</td></tr><tr><td>PvP, simulatore</td><td>91% di vittorie contro un avversario programmato, non contro giocatori umani.</td></tr><tr><td>PvP, server 1.20.4</td><td>Spada 5 su 6, scudo 4 su 5, sempre contro un bot programmato. Ascia, arco, sumo e cristalli non provati su un server vero.</td></tr><tr><td>Versioni</td><td>Connessione e raccolta riuscite su 1.8.8, 1.16.5, 1.18.2, 1.20.4 e 1.21.4. Le altre dell'elenco, fino alla 26.1, non sono provate a fondo.</td></tr><tr><td>Farm</td><td>Costruite in prova: grano, canna da zucchero, enderman. Per quelle complesse trova la guida online, ma per costruirle serve un file .schem.</td></tr></table>
+<table class="en"><tr><td>Unseen phrases</td><td>48 of 56 understood. Roughly one in seven may be misread.</td></tr><tr><td>PvP, simulator</td><td>91% wins against a scripted opponent, not against human players.</td></tr><tr><td>PvP, 1.20.4 server</td><td>Sword 5 of 6, shield 4 of 5, also against a scripted bot. Axe, bow, sumo and crystal not tested on a real server.</td></tr><tr><td>Versions</td><td>Joining and gathering worked on 1.8.8, 1.16.5, 1.18.2, 1.20.4 and 1.21.4. Others in the list, up to 26.1, are not fully tested.</td></tr><tr><td>Farms</td><td>Built in tests: wheat, sugar cane, enderman. For complex ones it finds a guide online, but needs a .schem file to build them.</td></tr></table>
+
+<h2><span class="it">Prima di usarlo</span><span class="en">Before you use it</span></h2>
+<ul class="it"><li>Prima versione: l'accesso Microsoft e i Realms non sono ancora stati provati con un account reale.</li><li>Può morire. È programmato per evitarlo, ma non c'è garanzia.</li><li>Per giocare insieme servono due account Minecraft.</li><li>Usalo solo dove i bot sono ammessi: alcuni server li vietano e possono bannare l'account.</li><li>La password la scrivi solo sul sito di Microsoft. Zolla salva sul PC un accesso cifrato, che puoi cancellare.</li></ul>
+<ul class="en"><li>First release: Microsoft sign-in and Realms have not yet been tested with a real account.</li><li>It can die. It is built to avoid it, but there is no guarantee.</li><li>Playing together takes two Minecraft accounts.</li><li>Use it only where bots are allowed: some servers forbid them and may ban the account.</li><li>You type your password only on Microsoft's site. Zolla keeps an encrypted sign-in on your PC, which you can delete.</li></ul>
+<footer><span class="it">Non è un prodotto ufficiale Minecraft. Non approvato da Mojang o Microsoft né associato a loro.</span><span class="en">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span> <a href="https://github.com/lemon101-ctrl/zolla">GitHub</a></footer>
+</main><script>const h=document.documentElement,b=document.getElementById('l'),s=v=>{h.lang=v;b.textContent=v==='it'?'English':'Italiano'};s((navigator.language||'it').startsWith('it')?'it':'en');b.onclick=()=>s(h.lang==='it'?'en':'it')</script></body></html>
