@@ -16,7 +16,7 @@
  <form id="con"><div class="row"><h2 data-i="join"></h2><select id="lang" aria-label="Lingua"><option value="it">Italiano</option><option value="en">English</option></select></div>
   <div class="seg" role="radiogroup"><label><input type="radio" name="k" value="server" checked><span data-i="server"></span></label><label><input type="radio" name="k" value="realm"><span>Realm</span></label></div>
   <label class="f"><span id="addrL"></span><input id="addr" required autocomplete="off" spellcheck="false"></label>
-  <label class="f"><span data-i="acc"></span><input id="acc" required autocomplete="off" spellcheck="false" type="email"></label>
+  <label class="f"><span data-i="acc"></span><input id="acc" required autocomplete="off" spellcheck="false" list="accs"><datalist id="accs"></datalist></label><p class="note" id="accN" hidden data-i="accN"></p>
   <label class="f"><span data-i="owner"></span><input id="owner" autocomplete="off" spellcheck="false"></label>
   <label class="f"><span data-i="ver"></span><select id="ver"></select></label>
   <button class="main" data-i="go"></button><p class="note" data-i="rules"></p><button type="button" id="out" class="link" data-i="logout"></button></form>

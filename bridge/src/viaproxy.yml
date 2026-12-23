@@ -1,0 +1,4 @@
+name: "ZollaBridge"
+author: "Zolla contributors"
+version: "1.0.0"
+main: "zolla.ZollaBridge"

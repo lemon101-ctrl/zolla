@@ -9,7 +9,7 @@ function store({ username, cacheName }) {
   return { reset: async () => write({}), getCached: async () => read(), setCached: async v => write(v), setCachedPartial: async v => write({ ...read(), ...v }) }
 }
 function boot(m) {
-  key = Buffer.from(m.key, 'hex'); dir = m.authDir; agent = new Agent({ lang: m.lang, owner: m.owner })
+  key = Buffer.from(m.key, 'hex'); dir = m.authDir; agent = new Agent({ lang: m.lang, owner: m.owner, dataDir: path.join(path.dirname(m.authDir), 'viaproxy') })
   for (const e of ['status', 'say', 'log', 'task', 'paused', 'resumed', 'askResume', 'msa', 'realms', 'chat', 'reflex', 'home', 'owner', 'relay']) agent.on(e, v => send({ t: 'ev', e, v }))
   agent.on('ready', () => { view?.stop(); view = new View(agent.bot, send, m => send({ t: 'ev', e: 'log', v: m })) })
 }
@@ -17,7 +17,7 @@ port.on('message', ({ data: m }) => {
   try {
     if (m.t === 'boot') return boot(m)
     if (m.t === 'connect') { agent.owner = m.owner || null; if (m.home) agent.home = m.home; return agent.connect({ ...m.o, profilesFolder: store }) }
-    if (m.t === 'disconnect') { agent.disconnect(); return send({ t: 'ev', e: 'status', v: { state: 'off' } }) }
+    if (m.t === 'disconnect') { agent.joining = null; agent.disconnect(); agent.bridge?.stop(); return send({ t: 'ev', e: 'status', v: { state: 'off' } }) }
     if (m.t === 'lang') { agent.lang = m.v; return }
     if (m.t === 'owner') { agent.owner = m.v; return }
     if (m.t === 'command') return agent.command(m.v, null).catch(e => send({ t: 'ev', e: 'say', v: e.message }))

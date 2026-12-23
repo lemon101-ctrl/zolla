@@ -107,6 +107,32 @@ class Skills {
     }
     throw new Error('no space for ' + name)
   }
+  /** Place `name` so that it ends up in block state `st` (facing, half, type, axis, delay, mode...). Checks the result and retries. */
+  async placeState(p, name, st = {}, block = name) {
+    const DIR = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] }; const OPP = { down: 'up', up: 'down', north: 'south', south: 'north', west: 'east', east: 'west' }; const YAW = { north: 0, west: Math.PI / 2, south: Math.PI, east: -Math.PI / 2 }
+    const f = st.facing; const byLook = /^(observer|.*stairs|.*door|.*fence_gate|.*bed)$/.test(block) && !/trapdoor/.test(block) ? f : f && !/hopper|torch|button|lever|ladder|sign/.test(block) ? OPP[f] : null; const keys = ['facing', 'type', 'half', 'axis', 'face'].filter(k => st[k] != null && !(k === 'type' && /chest/.test(block)))
+    const right = () => { const c = this.bot.blockAt(p); if (c?.name !== block) return false; const q = c.getProperties(); return keys.every(k => String(q[k]) === String(st[k])) }; if (right()) return this.tune(p, block, st)
+    for (let i = 0; i < 3; i++) {
+      let prop = null
+      await this.a.act(async b => {
+        const c = b.blockAt(p); if (c?.name === block) { await this.dig(c); await this.collectDrops(p, 5).catch(() => this.a.check()) } else if (c && c.boundingBox === 'empty' && !/air|water|lava/.test(c.name)) await b.dig(c)
+        const it = b.inventory.items().find(x => x.name === name); if (!it) throw new Error('missing ' + name); if (b.entity.position.distanceTo(p.offset(0.5, 0, 0.5)) > 3.8) await b.pathfinder.goto(new goals.GoalNear(p.x, p.y, p.z, 3)); const me = b.entity.position.floored(); if (me.equals(p) || me.offset(0, 1, 0).equals(p)) await b.pathfinder.goto(new goals.GoalInvert(new goals.GoalNear(p.x, p.y, p.z, 1)))
+        let order = ['down', 'west', 'east', 'north', 'south', 'up']; if (/hopper/.test(block)) order = [f]; else if (/^(redstone_wire|repeater|comparator|lever|.*rail|.*carpet|.*pressure_plate|sugar_cane|bamboo)$/.test(block) && !(st.face && st.face !== 'floor')) order = ['down']; else if (/wall_torch|wall_sign|ladder|tripwire_hook/.test(block) || st.face === 'wall') order = [OPP[f]]; else if (st.half === 'top' || st.type === 'top') order = ['west', 'east', 'north', 'south', 'up']; else if (st.axis) order = { x: ['west', 'east'], y: ['down', 'up'], z: ['north', 'south'] }[st.axis]
+        let d = order.find(k => { const n = b.blockAt(p.offset(...DIR[k])); return n && (n.boundingBox === 'block' || /hopper|chest/.test(n.name)) }); 
+        if (!d) { // lean on a temporary block, removed afterwards
+          for (const k of order) { const q = p.offset(...DIR[k]); const c = b.blockAt(q); if (k === 'up' || k === 'down' || !/air/.test(c?.name || '') || b.blockAt(q.offset(0, -1, 0))?.boundingBox !== 'block') continue; const m = b.inventory.items().find(x => /^(dirt|cobblestone|netherrack|stone)$/.test(x.name)); if (!m) break; await this.place(q, m.name); prop = q; d = k; break }
+          if (!d) throw new Error('no support at ' + p); await b.equip(it, 'hand')
+        }
+        const n = b.blockAt(p.offset(...DIR[d])); const top = st.type === 'top' || st.half === 'top'; const v = DIR[d].map(x => -x)
+        await b.equip(it, 'hand'); b.setControlState('sneak', true); try { await sleep(60); const at = n.position.offset(0.5 + v[0] / 2, 0.5 + v[1] / 2 + (v[1] ? 0 : top ? 0.3 : -0.3), 0.5 + v[2] / 2); if (/wall_torch|wall_sign|wall_banner/.test(block)) await b.look(YAW[OPP[f]], 0, true); else if (byLook) await b.look(YAW[byLook] ?? b.entity.yaw, byLook === 'down' ? -1.57 : byLook === 'up' ? 1.57 : 0, true); else await b.lookAt(at, true); await b.waitForTicks(3) // the server must know where the bot looks
+          await b._genericPlace(n, new Vec3(...v), { forceLook: 'ignore', swingArm: 'right', delta: new Vec3(0.5 + v[0] / 2, v[1] ? (v[1] > 0 ? 1 : 0) : top ? 0.8 : 0.2, 0.5 + v[2] / 2) }); await sleep(150) } finally { b.setControlState('sneak', false) }
+      }); for (let k = 0; k < 8 && !right(); k++) await sleep(80); if (prop) { const c = this.bot.blockAt(prop); if (c?.boundingBox === 'block') { await this.dig(c); await this.collectDrops(prop, 4).catch(() => this.a.check()) } } if (right()) return this.tune(p, block, st)
+    }
+    const c = this.bot.blockAt(p); throw new Error(`${block} at ${p} is not as planned: wanted ${JSON.stringify(st)}, found ${c?.name} ${JSON.stringify(c?.getProperties())}, me ${this.bot.entity.position}`)
+  }
+  async tune(p, block, st) { // settings changed by clicking
+    const k = block === 'repeater' ? 'delay' : block === 'comparator' ? 'mode' : null; if (!k || st[k] == null) return; for (let i = 0; i < 4 && String(this.bot.blockAt(p)?.getProperties()[k]) !== String(st[k]); i++) { await this.a.act(b => b.activateBlock(b.blockAt(p))); await sleep(200) }
+  }
   /** Place item `name` at p using any solid neighbour. */
   async place(p, name) {
     return this.a.act(async b => {

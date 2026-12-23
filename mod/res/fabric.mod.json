@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "zolla",
+  "version": "${version}",
+  "name": "Zolla",
+  "description": "Write \"zolla ...\" in chat and Zolla plays for you, from this PC.",
+  "authors": ["Zolla contributors"],
+  "contact": { "homepage": "https://lemon101-ctrl.github.io/zolla/", "sources": "https://github.com/lemon101-ctrl/zolla" },
+  "license": "MIT",
+  "icon": "zolla.png",
+  "environment": "client",
+  "entrypoints": { "client": ["zolla.mod.ZollaMod"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "${mc}", "java": ">=25", "fabric-message-api-v1": "*", "fabric-networking-api-v1": "*", "fabric-lifecycle-events-v1": "*" }
+}

@@ -6,3 +6,4 @@ training/__pycache__/
 model/pvp_parity.json
 logs/
 *.log
+mod/out/

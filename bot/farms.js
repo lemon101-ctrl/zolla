@@ -1,12 +1,15 @@
 'use strict'
 const { Vec3 } = require('vec3'); const { goals } = require('mineflayer-pathfinder'); const lex = require('./lexicon'); const { sleep } = require('./util')
 const AIR = /^(air|cave_air|void_air|short_grass|grass|tall_grass|tallgrass|fern|dandelion|poppy|snow|dead_bush)$/
+const ITEM = { redstone_wire: 'redstone', wall_torch: 'torch', redstone_wall_torch: 'redstone_torch', soul_wall_torch: 'soul_torch', tripwire: 'string', wheat: 'wheat_seeds', carrots: 'carrot', potatoes: 'potato', beetroots: 'beetroot_seeds', bamboo_sapling: 'bamboo' }; const p2 = (w, o) => w.plus(o)
+const GROUND = /^(grass_block|grass|dirt|stone|sand|sandstone|end_stone|netherrack|podzol)$/
 /** Built-in designs that the bot can finish alone. Anything else: web lookup, or a schematic file from the user. */
 class Farms {
   constructor(a) { this.a = a; this.bot = a.bot }
   get s() { return this.a.skills }
   async build(text) {
-    const id = lex.farm(text); const crop = { wheat: ['wheat_seeds', 'wheat'], carrot: ['carrot', 'carrots'], potato: ['potato', 'potatoes'] }[id]
+    const id = lex.farm(text); const auto = /auto|redstone|piston|osservator|observer|observador|observateur|beobachter/i.test(text + ' ' + (this.a.lastText || '')); const what = text + ' ' + (this.a.lastText || ''); if (/smelter|fornac|furnace|horno|four|ofen/i.test(what) && auto) return this.design('auto_smelter'); if (auto && /bamb/i.test(what)) return this.design('auto_bamboo'); if (auto && id === 'sugar_cane') return this.design('auto_cane')
+    const crop = { wheat: ['wheat_seeds', 'wheat'], carrot: ['carrot', 'carrots'], potato: ['potato', 'potatoes'] }[id]
     if (crop) return this.crops(id, ...crop); if (id === 'sugar_cane') return this.cane(); if (id === 'wood') return this.trees(); if (id === 'enderman') return this.enderman()
     let info; try { info = await require('./web').tutorial(`${{ iron: 'iron golem', gold: 'zombified piglin', mob: 'mob farm', xp: 'experience' }[id] || (id ? id.replace('_', ' ') : text)} farming`) } catch (e) { info = this.a.t('noWeb', { why: e.message }) }
     return this.a.t('farmWeb', { x: info })
@@ -17,7 +20,7 @@ class Farms {
     for (let r = 2; r <= 40; r += 3) for (let k = 0; k < 16; k++) { const x0 = o.x + Math.round(Math.cos(k * 0.3927) * r); const z0 = o.z + Math.round(Math.sin(k * 0.3927) * r); for (let y = o.y + 4; y >= o.y - 5; y--) { if (!okCol(x0, y, z0)) continue; let ok = true; for (let i = 0; i < w && ok; i++) for (let j = 0; j < d && ok; j++) ok = okCol(x0 + i, y, z0 + j); if (ok) return new Vec3(x0, y, z0) } } return null
   }
   async findSite(w, d, g) { for (let i = 0; i < 6; i++) { const p = this.site(w, d, g); if (p) return p; await this.s.wander(50) } throw this.s.F('noFlat') }
-  done(id, p) { return this.a.t('farmKnown', { x: id, pos: `${p.x} ${p.y} ${p.z}` }) }
+  done(id, p) { this.a.lastSite = p; return this.a.t('farmKnown', { x: id, pos: `${p.x} ${p.y} ${p.z}` }) }
   async pour(p) { await this.a.near(p, 2); await this.a.act(async b => { await b.equip(this.s.id('water_bucket'), 'hand'); await b.lookAt(p.offset(0.5, 0, 0.5), true); b.activateItem(); await sleep(500); if (b.blockAt(p)?.name !== 'water') throw new Error('water') }) }
   async crops(id, seed, plant) {
     const S = this.s; const hoe = () => this.bot.inventory.items().find(i => /_hoe$/.test(i.name)); if (!hoe()) await S.obtain('wooden_hoe', 1); await S.obtain('water_bucket', 1); await S.obtain(seed, id === 'wheat' ? 12 : 4)
@@ -45,15 +48,35 @@ class Farms {
         await x.lookAt(e.position.offset(0, 2.55, 0), true); await sleep(450); await x.look(x.entity.yaw + Math.PI / 2, -1.2, true); for (let i = 0; i < 25 && e.isValid && e.position.distanceTo(x.entity.position) >= 3.6; i++) await sleep(100) }, 1).catch(() => this.a.check())
     }
   }
-  /** Place [pos, item] pairs bottom-up, each only once it has a neighbour to attach to. */
+  /** One of the bot's own redstone designs. */
+  async design(id) {
+    const d = require('./designs').DESIGNS[id](); const S = this.s; const need = {}; const add = (n, c = 1) => { need[n] = (need[n] || 0) + c }; for (const q of d.parts) add(ITEM[q.b] || q.b); for (const [, i] of d.plant || []) add(i); if (d.water) add('water_bucket', d.water.length)
+    this.a.say(this.a.t('need', { x: Object.entries(need).map(([k, n]) => `${n} ${S.nice(k)}`).join(', ') })); for (const k in need) if (S.count(k) < need[k]) await S.obtain(k, need[k])
+    const o = await this.findSite(...d.size, GROUND); await this.blocks(d.parts.map(q => [o.offset(...q.p), ITEM[q.b] || q.b, { ...(q.s || {}), ...(q.f ? { facing: q.f } : {}) }, q.b])); for (const p of d.water || []) await this.pour(o.offset(...p)); if (d.water) await sleep(2500); for (const [p, i] of d.plant || []) await S.placeState(o.offset(...p), i, {}, this.bot.registry.blocksByName[i === 'bamboo' ? 'bamboo_sapling' : i] ? (i === 'bamboo' ? 'bamboo_sapling' : i) : i)
+    return this.done(this.a.t('d_' + id), o)
+  }
+  /** Place [pos, item, state?, block?] entries bottom-up, each only once it has something to attach to; then compare with the plan. */
   async blocks(list) {
-    let todo = list.filter(([p, n]) => this.bot.blockAt(p)?.name !== n); this.a.say(this.a.t('building', { x: todo.length })); let bad = 0
-    while (todo.length) { const me = this.bot.entity.position; const can = todo.filter(([p]) => [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]].some(d => this.bot.blockAt(p.offset(...d))?.boundingBox === 'block')); if (!can.length) throw new Error('no support'); can.sort((x, y) => x[0].y - y[0].y || x[0].distanceTo(me) - y[0].distanceTo(me)); const j = can[0]; if (!this.s.count(j[1])) await this.s.obtain(j[1], todo.filter(t => t[1] === j[1]).length); try { await this.s.place(j[0], j[1]); todo = todo.filter(t => t !== j); bad = 0 } catch (e) { const { Failed } = require('./agent'); if (e instanceof Failed) throw e; this.a.check(); if (++bad > 6) throw e; todo = [...todo.filter(t => t !== j), j]; await sleep(200) } }
+    this.again = 0
+    const same = ([p, n, st, bn]) => { const c = this.bot.blockAt(p); return c?.name === (bn || n) && (!st || ['facing', 'type', 'half', 'axis'].every(k => st[k] == null || (k === 'type' && /chest/.test(c.name)) || String(c.getProperties()[k]) === String(st[k]))) }
+    let todo = list.filter(e => !same(e)); this.a.say(this.a.t('building', { x: todo.length })); let bad = 0; const solid = q => { const c = this.bot.blockAt(q); return c && (c.boundingBox === 'block' || /hopper|chest/.test(c.name)) }; const D = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] }
+    const ok = ([p, n, st, bn]) => /hopper/.test(n) && st?.facing ? solid(p.offset(...D[st.facing])) : /^(redstone|repeater|comparator)$/.test(n) || /rail$|carpet$|plate$/.test(n) ? solid(p.offset(0, -1, 0)) : Object.values(D).some(d => solid(p.offset(...d))); const late = e => /^(redstone|repeater|comparator)$/.test(e[1]) ? 0.5 : 0
+    while (todo.length) {
+      const me = this.bot.entity.position; const can = todo.filter(ok); if (!can.length) throw new Error('no support'); can.sort((x, y) => x[0].y + late(x) - y[0].y - late(y) || x[0].distanceTo(me) - y[0].distanceTo(me)); const j = can[0]; if (!this.s.count(j[1])) await this.s.obtain(j[1], todo.filter(t => t[1] === j[1]).length)
+      try { if (j[2]) await this.s.placeState(j[0], j[1], j[2], j[3] || j[1]); else await this.s.place(j[0], j[1]); todo = todo.filter(t => t !== j); bad = 0 } catch (e) { const { Failed } = require('./agent'); if (e instanceof Failed) throw e; this.a.check(); this.a.log('build: ' + e.message); if (++bad > 12) throw e; todo = [...todo.filter(t => t !== j), j]; if (bad > 2) await this.s.wander(5).catch(() => this.a.check()); await sleep(200) }
+      if (!todo.length) { todo = list.filter(e => !same(e)); if (todo.length && ++this.again > 3) { this.a.say(this.a.t('buildDiff', { x: todo.length })); return } }
+    }
   }
   async schematic(file) {
-    const { Schematic } = require('prismarine-schematic'); const s = await Schematic.read(await require('fs').promises.readFile(file), this.bot.version); const a = s.start(); const e = s.end(); const L = []; const need = {}
-    for (let y = a.y; y <= e.y; y++) for (let x = a.x; x <= e.x; x++) for (let z = a.z; z <= e.z; z++) { const b = s.getBlock(new Vec3(x, y, z)); if (!b || /air$|^water$|^lava$/.test(b.name)) continue; const n = this.s.id(b.name) != null ? b.name : { redstone_wire: 'redstone', wall_torch: 'torch', wheat: 'wheat_seeds', carrots: 'carrot', potatoes: 'potato' }[b.name]; if (!n) { this.a.log('schematic: skipped ' + b.name); continue } L.push([new Vec3(x - a.x, y - a.y, z - a.z), n]); need[n] = (need[n] || 0) + 1 }
-    const w = e.x - a.x + 1; const d = e.z - a.z + 1; this.a.say(this.a.t('need', { x: Object.entries(need).map(([k, n]) => `${n} ${this.s.nice(k)}`).join(', ') })); for (const k in need) await this.s.obtain(k, Math.min(need[k], 256)); const o = await this.findSite(w, d, /^(grass_block|grass|dirt|stone|sand|sandstone|end_stone|netherrack|podzol)$/); await this.blocks(L.map(([p, n]) => [p.plus(o), n])); return this.done('schematic', o)
+    const { Schematic } = schematicLib(); const s = await Schematic.read(await require('fs').promises.readFile(file), this.bot.version); const a = s.start(); const e = s.end(); const L = []; const need = {}; const wet = []
+    for (let y = a.y; y <= e.y; y++) for (let x = a.x; x <= e.x; x++) for (let z = a.z; z <= e.z; z++) { const b = s.getBlock(new Vec3(x, y, z)); if (b?.name === 'water' && !+b.getProperties().level) { wet.push(new Vec3(x - a.x, y - a.y, z - a.z)); continue } if (!b || /air$|^water$|^lava$|_head$|bubble/.test(b.name)) continue; const pr = b.getProperties(); if ((/door$/.test(b.name) && !/trapdoor/.test(b.name) && pr.half === 'upper') || (/bed$/.test(b.name) && pr.part === 'head')) continue; const n = ITEM[b.name] || (this.s.id(b.name) != null ? b.name : null); if (!n) { this.a.log('schematic: skipped ' + b.name); continue } L.push([new Vec3(x - a.x, y - a.y, z - a.z), n, pr, b.name]); need[n] = (need[n] || 0) + 1 }
+    const w = e.x - a.x + 1; const d = e.z - a.z + 1; this.a.say(this.a.t('need', { x: Object.entries(need).map(([k, n]) => `${n} ${this.s.nice(k)}`).join(', ') })); for (const k in need) await this.s.obtain(k, Math.min(need[k], 256)); const o = await this.findSite(w, d, /^(grass_block|grass|dirt|stone|sand|sandstone|end_stone|netherrack|podzol)$/); await this.blocks(L.map(([p, n, pr, bn]) => [p.plus(o), n, pr, bn])); for (const w of wet) { if (!this.s.count('water_bucket')) await this.s.obtain('water_bucket', 1); await this.pour(p2(w, o)).catch(e => { this.a.check(); this.a.log('water: ' + e.message) }) } return this.done('schematic', o)
   }
 }
-module.exports = { Farms }
+/** prismarine-schematic mixes up numeric states such as repeater delay 1; use the exact state table instead. */
+function schematicLib() {
+  const st = require('prismarine-schematic/lib/states'); if (!st.fixed) { st.fixed = true; const cache = new Map(); st.getStateId = (data, name, list = []) => { const props = Array.isArray(list) ? Object.fromEntries(list) : list
+    const b = data.blocksByName[name] || data.blocksByName.air; const k = `${data.version.minecraftVersion}|${b.name}`; let t = cache.get(k); if (!t) { const B = require('prismarine-block')(data.version.minecraftVersion); t = []; for (let i = b.minStateId; i <= b.maxStateId; i++) t.push([i, B.fromStateId(i, 0).getProperties()]); cache.set(k, t) }
+    const def = t.find(x => x[0] === b.defaultState)?.[1] || {}; const hit = t.find(([, q]) => Object.keys(q).every(p => String(q[p]) === String(props[p] ?? def[p]))); return hit ? hit[0] : b.defaultState } } return require('prismarine-schematic')
+}
+module.exports = { Farms, schematicLib }

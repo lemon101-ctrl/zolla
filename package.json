@@ -42,6 +42,7 @@
     "files": [
       "app/**",
       "bot/**",
+      "bridge/ZollaBridge.jar",
       "model/*.bin",
       "model/lexicon.json",
       "package.json",
