@@ -9,7 +9,7 @@ Un compagno per Minecraft Java che entra nel tuo server o Realm, capisce quello 
 - `training/`: genera i testi e addestra il modello linguistico (4,8 milioni di parametri, a caratteri) e quello PvP (PPO contro sé stesso in un simulatore). Nessun modello preaddestrato.
 - `bot/`: il giocatore. Inferenza in JavaScript puro, pianificazione di raccolta e crafting, sopravvivenza, farm, combattimento. Il protocollo di rete è gestito da [mineflayer](https://github.com/PrismarineJS/mineflayer).
 - `app/`: l'interfaccia Electron. Le texture vengono lette dal Minecraft installato sul PC; qui non sono distribuite.
-- `mod/`: mod Fabric (26.4.1) che fa giocare Zolla con il tuo personaggio. `mod/build.sh` la compila.
+- `mod/`: mod Fabric (26.2, 26.4 e 26.4.1; la 26.3 compila ma non è provata) che fa giocare Zolla con il tuo personaggio. `mod/build.sh` la compila.
 - `bridge/`: plugin per [ViaProxy](https://github.com/ViaVersion/ViaProxy) (GPL-3.0), scaricato dal sito ufficiale quando serve, per le versioni 26.2-26.4.1.
 - `bot/relay.js`: permette di guardare e comandare la partita dal client originale, su `localhost:25570`.
 
